@@ -17,21 +17,33 @@ DSH（DeepSeek Harness）输入框 `@` 路径/文件引用插件。
 - 菜单与 composer 输入框同宽，路径列弹性自适应（CSS 注入）
 - 错误 / 空结果显示可见诊断行，而不是菜单闪退
 
-## 安装（动态插件形态）
+## 安装（静态插件形态，web profile）
 
-DSH 会话内使用 `cordis_define` 定义插件：
+```bash
+# 1) 依赖安装到 profile
+cd ~/.dsh/profiles/web
+pnpm add github:dmz2922990/dsh-at
 
-- **Host 半**：`plugin/host.js` 的完整内容作为 `code.host`
-- **Client 半**：`plugin/client.js` 的完整内容作为 `code.client`
+# 2) 挂载两行到 cordis.patch.yml（host 服务 + web API；client bundle 由
+#    package.json 的 dsh.client 声明自动装载）：
+# - insert:
+#     - id: dsh-at
+#       name: dsh-at
+#     - id: dsh-at-web
+#       name: dsh-at/webapi
 
-随后 `cordis_run` 激活。依赖的宿主服务：
+# 3) 重启 dsh web
+```
 
-| 半 | 依赖 | 用途 |
+| 入口 | 依赖（inject） | 职责 |
 |---|---|---|
-| host | `fs`（inject） | `resolve` / `listDir` 列举目录 |
-| host | `sessions`、`sandboxPolicy`（可选 get） | 按发问 session 解析 cwd、回退 workspaceRoot |
-| client | `inputTriggers`（inject） | 注册 `@` 触发源到输入触发管线 |
-| client | `host.call` / `styles.insert` 内建 | 私有 RPC 与菜单宽度样式 |
+| `index.mjs` | `fs`、`sessions` | 提供 `atpath` 服务（list：按 session cwd、`~`/`..`/`.` 解析、前缀过滤、目录在前） |
+| `webapi.mjs` | `webServer`、`atpath` | `/dsh-at/api/list?query=&sessionId=` JSON API |
+| `client.js`（web bundle） | `inputTriggers` | 注册 `@` 触发源：候选菜单、逐级选择、chip 装饰、菜单宽度样式 |
+
+## 动态插件形态（备选）
+
+会话内用 `cordis_define`：`plugin/host.js` / `plugin/client.js` 分别作为 `code.host` / `code.client`，`cordis_run` 激活（依赖动态运行时的 `host.call` / `styles.insert` 内建）。
 
 ## 产品补丁（`patches/`）
 
@@ -48,13 +60,12 @@ git apply --whitespace=nowarn /path/to/dsh-at/patches/02-conversation-retrack-af
 
 打补丁后需**刷新页面**（产品包不走 HMR）。
 
-## 静态 Host 服务形态（`lib/index.js`）
+## Host 服务 API
 
-宿主亦可作为静态 Cordis 插件挂载，提供服务 `atpath`：
+`index.mjs` 挂载后提供服务 `atpath`：
 
 ```js
-import { inject, apply } from 'dsh-at'
-// apply 后：ctx.atpath.list(query, sessionId?) -> { items, root, base }
+ctx.atpath.list(query, sessionId?) // -> { items: [{name, type}], root, base, rootSource }
 ```
 
 ## 已知边界
