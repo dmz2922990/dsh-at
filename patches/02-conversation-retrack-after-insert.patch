@@ -1,0 +1,20 @@
+--- a/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js
+@@ -1383,7 +1383,17 @@
+ 					actx.on("slash/input-insert-reference", (req) => shell.insertReference(req.reference, req.span) ? true : void 0),
+ 					actx.on("slash/input-consume-token", (req) => shell.consumeToken(req.guard) ? true : void 0),
+-					actx.on("slash/input-insert-text", (req) => shell.insertText(req.text, req.span) ? true : void 0)
++					actx.on("slash/input-insert-text", (req) => {
++						if (!shell.insertText(req.text, req.span)) return void 0;
++						// dsh-at patch: re-run trigger tracking after a
++						// programmatic insert so a directory pick (token ends
++						// with "/") reopens the menu with the next path level;
++						// file picks (trailing space) detect no trigger and
++						// keep the menu closed.
++						const snap = shell.snapshot;
++						shell.track(snap.draft, snap.draft.length);
++						return true;
++					})
+ 				];
+ 				return () => {
+ 					for (const off of offs) off();

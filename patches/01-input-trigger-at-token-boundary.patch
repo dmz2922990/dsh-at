@@ -1,0 +1,26 @@
+--- a/node_modules/@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js
++++ b/node_modules/@deepseek-ai/dsh-client-ui-input-trigger/lib/client.js
+@@ -26,6 +26,22 @@
+ 			if (prev === ":") return false;
+ 			if (prev === ":" && index >= 2 && !WHITESPACE.test(draft.charAt(index - 2))) return false;
++			if (insideAtToken(draft, index)) return false;
+ 		}
+ 		return true;
+ 	}
++	/**
++	* Open-@-token carve-out (dsh-at patch): a '/' is dead when the
++	* contiguous, whitespace-free scan left from it reaches a boundary-valid
++	* '@' first — that '/' belongs to an in-progress '@' path reference (e.g.
++	* `@~/work`, `@my-dir/`), so it must not open the slash command menu.
++	*/
++	function insideAtToken(draft, index) {
++		for (let j = index - 1; j >= 0; j--) {
++			const ch = draft.charAt(j);
++			if (WHITESPACE.test(ch)) return false;
++			if (ch === "@" && boundaryOk(draft, j, "@")) return true;
++		}
++		return false;
++	}
+ 	/**
+ 	* Detect a trigger token at the caret. Scans left from the caret and stops
+ 	* at the first whitespace (the token under edit never spans whitespace);

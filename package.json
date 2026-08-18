@@ -1,0 +1,33 @@
+{
+  "name": "dsh-at",
+  "version": "0.1.0",
+  "description": "DSH @ 路径引用插件：输入框 @ 触发工作区/家目录/上级目录的文件与目录候选菜单",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./host": "./plugin/host.js",
+    "./client": "./plugin/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "dynamicPlugin": {
+      "host": "./plugin/host.js",
+      "client": "./plugin/client.js"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmz2922990/dsh-at.git"
+  },
+  "files": [
+    "plugin/**/*.js",
+    "lib/**/*.js",
+    "patches/*.patch",
+    "README.md"
+  ]
+}
