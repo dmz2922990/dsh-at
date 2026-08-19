@@ -1,0 +1,11 @@
+# dsh-at bundle layer: mounted automatically because package.json declares
+# dsh.bundle.patch — `npx @deepseek-ai/dsh plugin --profile web add
+# github:dmz2922990/dsh-at` composes these insert rows into the profile.
+# Later layers (the profile's own cordis.patch.yml, --patch overlays) override
+# these rows by id.
+
+- insert:
+    - id: dsh-at
+      name: dsh-at
+    - id: dsh-at-web
+      name: dsh-at/webapi

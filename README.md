@@ -17,23 +17,42 @@ DSH（DeepSeek Harness）输入框 `@` 路径/文件引用插件。
 - 菜单与 composer 输入框同宽，路径列弹性自适应（CSS 注入）
 - 错误 / 空结果显示可见诊断行，而不是菜单闪退
 
-## 安装（静态插件形态，web profile）
+## 安装（bundle 形式，web profile）
+
+前置：Node.js 环境（`npx` 会自动拉取 dsh，无需全局安装）。
 
 ```bash
-# 1) 依赖安装到 profile
-cd ~/.dsh/profiles/web
-pnpm add github:dmz2922990/dsh-at
+# 一条命令安装并自动挂载：package.json 声明 dsh.bundle.patch，安装后
+# dsh 自动把本插件加入 profile 的 bundles 层，并组合仓库内
+# cordis.patch.yml 的两行（host 服务 + web API；client bundle 由
+# dsh.client 声明自动装载）
+npx @deepseek-ai/dsh plugin --profile web add github:dmz2922990/dsh-at
 
-# 2) 挂载两行到 cordis.patch.yml（host 服务 + web API；client bundle 由
-#    package.json 的 dsh.client 声明自动装载）：
-# - insert:
-#     - id: dsh-at
-#       name: dsh-at
-#     - id: dsh-at-web
-#       name: dsh-at/webapi
-
-# 3) 重启 dsh web
+# 刷新浏览器页面；若 @ 菜单未出现，重启 dsh web
 ```
+
+查询与卸载：
+
+```bash
+# 查询 profile 里已安装的插件（--depth 0 只列直接依赖，即手动安装的插件）
+npx @deepseek-ai/dsh plugin --profile web list --depth 0
+
+# 卸载（自动从 bundles 层一并移除，重启 dsh web 后完全生效）
+npx @deepseek-ai/dsh plugin --profile web remove dsh-at
+```
+
+本地开发（零构建：`client.js` 为手写 bundle，改完直接生效）：
+
+```bash
+# 以本地路径装进 profile（改 host 代码重启 dsh web 即生效）
+npx @deepseek-ai/dsh plugin --profile web add /path/to/dsh-at
+```
+
+从旧版（手工挂载）迁移：若 profile 的 `cordis.patch.yml` 里已手工添加过
+`dsh-at` / `dsh-at-web` 两行，可删除交给 bundle 层接管；保留亦可——用户层
+按 id 覆盖 bundle 层，内容相同则无差异。
+
+### 包结构与入口
 
 | 入口 | 依赖（inject） | 职责 |
 |---|---|---|
